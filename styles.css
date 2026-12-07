@@ -4,8 +4,8 @@
    COLOUR and TYPE: deep forest green, moss, mist white, birch-bark grey, one warm sunlight accent; Fraunces + Inter
    LAYOUT: forest header with tabs, add bar, aisle cards in one calm column */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f1,#0f1813);--paper:light-dark(#fff,#16221b);--ink:light-dark(#18261e,#e6eee7);--mute:light-dark(#5f6f64,#97a89c);
---line:light-dark(#e1e7df,#26362c);--soft:light-dark(#eef2ea,#1c2a22);
+--bg:light-dark(#ffffff,#0f1813);--paper:light-dark(#fff,#16221b);--ink:light-dark(#18261e,#e6eee7);--mute:light-dark(#5f6f64,#97a89c);
+--line:light-dark(#e7e7e5,#26362c);--soft:light-dark(#f5f5f4,#1c2a22);
 --forest:#1f3d2e;--pine:#2f5d46;--moss:light-dark(#4f7d55,#86b38a);--sun:#f0c661;--sky1:#c9dccb;--sky2:#7fa58a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -94,9 +94,9 @@ dialog.dlg::backdrop{background:rgba(8,20,12,.5)}
 .stayhero h2{font-size:clamp(28px,6vw,40px);line-height:1.05}
 .kick{margin:0 0 6px;color:var(--moss);font-weight:600;font-size:14px}
 .sub{margin:6px 0 0;color:var(--mute)}
-.count{background:var(--pine);color:#fff;border-radius:18px;padding:12px 18px;text-align:center;min-width:110px}
+.count{background:var(--paper);color:var(--pine);border:1px solid var(--line);border-radius:18px;padding:12px 18px;text-align:center;min-width:110px}
 .count b{display:block;font-family:Fraunces,Georgia,serif;font-size:40px;line-height:1}
-.count span{font-size:13px;opacity:.85}
+.count span{font-size:13px;color:var(--mute)}
 .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .tcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .tcard span{display:block;font-size:13px;color:var(--mute)}
