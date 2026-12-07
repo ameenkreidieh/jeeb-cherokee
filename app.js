@@ -40,6 +40,8 @@ function localStore() {
     async update(id, d) { const r = rows.find(x => x.id === id); if (r) Object.assign(r, d); save(); },
     async remove(ids) { rows = rows.filter(x => !ids.includes(x.id)); save(); },
     async restore(r) { rows.push(r); save(); },
+    async infoStart(cb) { let d = {}; try { d = JSON.parse(ls.get("trip.info." + TRIP) || "{}"); } catch {} cb(d); },
+    async infoSave(d) { ls.set("trip.info." + TRIP, JSON.stringify(d)); },
   };
 }
 
@@ -77,6 +79,15 @@ async function supabaseStore() {
     async update(id, d) { const r = rows.get(id); if (r) { rows.set(id, { ...r, ...d }); emit(); } ok(await T().update(d).eq("id", id)); },
     async remove(ids) { ids.forEach(id => rows.delete(id)); emit(); ok(await T().delete().in("id", ids)); },
     async restore(r) { rows.set(r.id, r); emit(); ok(await T().insert(r)); },
+    async infoStart(cb) {
+      const get = async () => { const { data, error } = await sb.from("trip_info").select("data").eq("trip", TRIP).maybeSingle(); if (!error) cb(data?.data || {}); };
+      await get();
+      sb.channel("info-" + TRIP)
+        .on("postgres_changes", { event: "*", schema: "public", table: "trip_info", filter: "trip=eq." + TRIP }, p => { if (p.new?.data) cb(p.new.data); })
+        .subscribe();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) get().catch(() => {}); });
+    },
+    async infoSave(d) { ok(await sb.from("trip_info").upsert({ trip: TRIP, data: d, updated_by: me || null, updated_at: new Date().toISOString() })); },
   };
 }
 
@@ -185,6 +196,45 @@ $("nf").addEventListener("submit", e => {
   me = v; ls.set("trip.name", me); showMe(); $("namedlg").close();
 });
 
+/* ---------- stay tab ---------- */
+const CHECKIN = new Date(2026, 11, 18, 15, 0), CHECKOUT = new Date(2026, 11, 22, 10, 0);
+const INFO = [["address", "Address"], ["door", "Door code"], ["wifi", "Wi-Fi name"], ["wifipw", "Wi-Fi password"], ["parking", "Parking"], ["notes", "Notes"]];
+let info = {};
+function countdown() {
+  const now = new Date(), day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const n = Math.round((day(CHECKIN) - day(now)) / 864e5);
+  let big, small;
+  if (now >= CHECKOUT) { big = "✓"; small = "trip done"; }
+  else if (now >= day(CHECKIN)) { big = "Day " + (Math.round((day(now) - day(CHECKIN)) / 864e5) + 1); small = "of 5"; }
+  else { big = n; small = n === 1 ? "day to go" : "days to go"; }
+  $("cdn").textContent = big; $("cdl").textContent = small;
+}
+function renderInfo() {
+  $("info").innerHTML = INFO.map(([k, label]) => {
+    const v = (info[k] || "").trim();
+    return `<dt>${label}</dt><dd class="${v ? "" : "none"}"><span>${v ? esc(v) : "Not added yet"}</span>${v && (k === "wifipw" || k === "door" || k === "address") ? `<button class="cp" type="button" data-cp="${k}">Copy</button>` : ""}</dd>`;
+  }).join("");
+  $("infohint").hidden = !!(info.address && info.door && info.wifipw);
+  const q = encodeURIComponent(info.address || "Haus der alten Bäume, Hillesheim, Germany");
+  $("maps").innerHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a><a href="https://maps.apple.com/?q=${q}">Apple Maps</a>`;
+}
+$("info").addEventListener("click", async e => {
+  const b = e.target.closest("[data-cp]"); if (!b) return;
+  try { await navigator.clipboard.writeText(info[b.dataset.cp] || ""); toast("Copied"); } catch { toast("Couldn't copy"); }
+});
+$("editinfo").addEventListener("click", () => {
+  $("inffields").innerHTML = INFO.map(([k, label]) => `<label for="f-${k}">${label}</label><input id="f-${k}" maxlength="${k === "notes" || k === "address" ? 200 : 60}" value="${esc(info[k] || "")}">`).join("");
+  openDlg($("infodlg"));
+});
+$("infcan").addEventListener("click", () => $("infodlg").close());
+$("inf").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = { ...info }; INFO.forEach(([k]) => d[k] = $("f-" + k).value.trim());
+  info = d; renderInfo(); $("infodlg").close();
+  run(store.infoSave(d)); toast("House details saved for everyone");
+});
+countdown(); renderInfo(); setInterval(countdown, 60000);
+
 /* ---------- start ---------- */
 render();
 (async () => {
@@ -193,6 +243,7 @@ render();
     $("demo").hidden = LIVE;
     const s = await store.start(rows => { items = rows; render(); }, setStatus);
     setStatus(s);
+    store.infoStart(d => { info = d || {}; renderInfo(); }).catch(() => {});
   } catch (e) {
     console.error(e);
     setStatus("Couldn't reach the shared list. Check the Supabase keys in config.js and that schema.sql was run.", true);

@@ -30,7 +30,7 @@
     <p>Everything for the Airbnb, in one shared place.</p>
     <nav class="tabs" aria-label="Sections">
       <a href="#groceries" data-tab="groceries">Groceries</a>
-      <a href="#stay" data-tab="stay">Our stay <small>soon</small></a>
+      <a href="#stay" data-tab="stay">Our stay</a>
       <a href="#nearby" data-tab="nearby">Nearby <small>soon</small></a>
     </nav>
   </div>
@@ -58,7 +58,43 @@
 </section>
 
 <section class="view" id="v-stay" hidden>
-  <div class="soon"><h2>Our stay</h2><p>Address, check-in times, Wi-Fi, house rules and host contact for the Airbnb will live here. Coming next.</p></div>
+  <div class="stayhero">
+    <div>
+      <p class="kick">Entire house · Hillesheim, Germany</p>
+      <h2>Haus der alten Bäume</h2>
+      <p class="sub">The House of the Old Trees, in the Eifel hills</p>
+    </div>
+    <div class="count"><b id="cdn">–</b><span id="cdl">days to go</span></div>
+  </div>
+
+  <div class="times">
+    <div class="tcard"><span>Check-in</span><b>3:00 PM</b><em>Friday 18 December</em></div>
+    <div class="tcard"><span>Check-out</span><b>10:00 AM</b><em>Tuesday 22 December</em></div>
+  </div>
+
+  <div class="card">
+    <div class="chead"><h3>House details</h3><button class="chip" id="editinfo" type="button">Edit</button></div>
+    <dl class="info" id="info"></dl>
+    <p class="hint" id="infohint">The host sends the address, door code and Wi-Fi about a month before arrival. Anyone can fill them in here.</p>
+    <div class="maps" id="maps"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Who's coming</h3>
+      <div class="guests"><div><b>10</b><span>adults</span></div><div><b>3</b><span>children</span></div><div><b>4</b><span>infants</span></div></div>
+    </div>
+    <div class="card">
+      <h3>Baby gear</h3>
+      <p>The house has <b>1 high chair</b> and <b>2 travel cots</b>. Bring any extra cots, high chairs or other baby gear yourselves.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Host</h3>
+    <p>Valentina Schmitz, Haus der alten Bäume. Message her through the Airbnb app (booked by Mohammad).</p>
+    <p><a class="link" href="https://www.airbnb.com/rooms/1629880569286131570">View the listing on Airbnb</a></p>
+  </div>
 </section>
 <section class="view" id="v-nearby" hidden>
   <div class="soon"><h2>Nearby</h2><p>Supermarkets, restaurants, playgrounds and day trips around the place will live here. Coming next.</p></div>
@@ -80,6 +116,14 @@
       <span class="sp"></span>
       <button class="btn" id="eok" type="submit">Save</button>
     </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="infodlg">
+  <form id="inf">
+    <h3>House details</h3>
+    <div id="inffields"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="infcan">Cancel</button><span class="sp"></span><button class="btn" type="submit">Save</button></div>
   </form>
 </dialog>
 
