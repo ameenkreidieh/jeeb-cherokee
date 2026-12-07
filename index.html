@@ -31,7 +31,8 @@
     <nav class="tabs" aria-label="Sections">
       <a href="#groceries" data-tab="groceries">Groceries</a>
       <a href="#stay" data-tab="stay">Our stay</a>
-      <a href="#nearby" data-tab="nearby">Nearby <small>soon</small></a>
+      <a href="#guide" data-tab="guide">House guide</a>
+      <a href="#nearby" data-tab="nearby">Nearby</a>
     </nav>
   </div>
 </header>
@@ -130,14 +131,24 @@
 
   <div class="card">
     <h3>Host</h3>
-    <p>Valentina Schmitz, Haus der alten Bäume. Message her through the Airbnb app (booked by Mohammad).</p>
+    <p>Valentina Schmitz lives next door. Call <a class="link" href="tel:+491714822463">+49 171 482 2463</a> or email <a class="link" href="mailto:info@hdab-hillesheim.de">info@hdab-hillesheim.de</a>, or message her in the Airbnb app (booked by Mohammad).</p>
     <p><a class="link" href="https://www.airbnb.com/rooms/1629880569286131570">View the listing on Airbnb</a></p>
   </div>
 </section>
+<section class="view" id="v-guide" hidden>
+  <div class="ghead"><h2>House guide</h2><p class="sub">Everything from Valentina's guest folder, with photos. Tap a photo to enlarge it.</p></div>
+  <nav class="gnav" id="gnav" aria-label="Guide sections"></nav>
+  <div class="card sos" id="sos"></div>
+  <div id="gwrap"></div>
+</section>
 <section class="view" id="v-nearby" hidden>
-  <div class="soon"><h2>Nearby</h2><p>Supermarkets, restaurants, playgrounds and day trips around the place will live here. Coming next.</p></div>
+  <div class="ghead"><h2>Nearby</h2><p class="sub">The host's tips for Hillesheim and the Volcanic Eifel. Tap a place to open it in Maps.</p></div>
+  <nav class="gnav" id="nnav" aria-label="Nearby sections"></nav>
+  <div id="nwrap"></div>
 </section>
 </main>
+
+<dialog class="lightbox" id="lb"><button type="button" id="lbx" aria-label="Close">×</button><img id="lbimg" alt=""><p id="lbcap"></p></dialog>
 
 <div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" type="button">Undo</button></div>
 
@@ -174,6 +185,7 @@
   </form>
 </dialog>
 
+<script src="guide.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

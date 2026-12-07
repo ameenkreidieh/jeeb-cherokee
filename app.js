@@ -97,7 +97,7 @@ $("ct").innerHTML = opts; $("ec").innerHTML = opts; $("ct").value = "other";
 if (CFG.TRIP_NAME) { $("title").textContent = CFG.TRIP_NAME; document.title = CFG.TRIP_NAME; }
 
 const route = () => {
-  const h = location.hash.slice(1), t = ["groceries", "stay", "nearby"].includes(h) ? h : "groceries";
+  const h = location.hash.slice(1), t = ["groceries", "stay", "guide", "nearby"].includes(h) ? h : "groceries";
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === t ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "v-" + t);
 };
@@ -234,6 +234,36 @@ $("inf").addEventListener("submit", e => {
   run(store.infoSave(d)); toast("House details saved for everyone");
 });
 countdown(); renderInfo(); setInterval(countdown, 60000);
+
+/* ---------- house guide + nearby ---------- */
+const G = window.GUIDE || [], EM = window.EMERGENCY, NB = window.NEARBY || [];
+const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const tel = n => "tel:" + n.replace(/[^+\d]/g, "").replace(/^0/, "+49");
+$("gnav").innerHTML = `<a href="#g-sos">Emergency</a>` + G.map(s => `<a href="#g-${s.id}">${esc(s.title)}</a>`).join("");
+$("gwrap").innerHTML = G.map(s => `<section class="gsec" id="g-${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.intro)}</p><div class="gitems">` +
+  s.items.map(i => `<div class="gi${i.img ? "" : " noimg"}">${i.img ? `<button class="ph" type="button" data-img="${i.img}" data-cap="${esc(i.t)}"><img src="guide/${i.img}.jpg" alt="${esc(i.t)}" loading="lazy"></button>` : ""}<div class="gt"><b>${esc(i.t)}</b><p>${esc(i.d)}</p></div></div>`).join("") +
+  `</div></section>`).join("");
+if (EM) $("sos").innerHTML = `<h3 id="g-sos">Emergency and doctors</h3><p>On an emergency call, give the address first: <b>${esc(EM.address)}</b></p>
+  <div class="nums">${EM.numbers.map(([n, t, d]) => `<a href="tel:${n}"><b>${n}</b>${esc(t)}<span><br>${esc(d)}</span></a>`).join("")}</div>
+  ${EM.places.map(x => `<div class="pl"><a class="mp" href="${maps(x.n + ", " + x.a)}"><b>${esc(x.n)}</b><span class="ad">${esc(x.a)}</span></a><a class="tel" href="${tel(x.p)}">${esc(x.p)}</a>${x.d ? `<p>${esc(x.d)}</p>` : ""}</div>`).join("")}`;
+$("sos").id = "g-sos-card";
+const slug = t => "n-" + t.toLowerCase().replace(/[^a-z]+/g, "-");
+$("nnav").innerHTML = NB.map(s => `<a href="#${slug(s.title)}">${esc(s.title)}</a>`).join("");
+$("nwrap").innerHTML = NB.map(s => `<section class="gsec card" id="${slug(s.title)}"><h3>${esc(s.title)}</h3>${s.note ? `<p class="hint" style="margin-top:0!important">${esc(s.note)}</p>` : ""}` +
+  s.places.map(x => `<div class="pl"><a class="mp" href="${maps(x.n + ", " + x.a)}">${x.tag ? `<small>${esc(x.tag)}</small>` : ""}<b>${esc(x.n)}</b><span class="ad">${esc(x.a)}</span></a>${x.p ? `<a class="tel" href="${tel(x.p)}">${esc(x.p)}</a>` : ""}${x.d ? `<p>${esc(x.d)}</p>` : ""}</div>`).join("") +
+  `</section>`).join("");
+// in-page section links shouldn't change the tab
+document.addEventListener("click", e => {
+  const a = e.target.closest(".gnav a"); if (!a) return;
+  e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("gwrap").addEventListener("click", e => {
+  const b = e.target.closest("button.ph"); if (!b) return;
+  $("lbimg").src = "guide/" + b.dataset.img + ".jpg"; $("lbimg").alt = b.dataset.cap; $("lbcap").textContent = b.dataset.cap;
+  openDlg($("lb"));
+});
+$("lbx").addEventListener("click", () => $("lb").close());
+$("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
 
 /* ---------- start ---------- */
 render();

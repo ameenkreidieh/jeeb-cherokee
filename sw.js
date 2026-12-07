@@ -1,6 +1,6 @@
 // App-shell cache so the app opens fast and works with a weak signal.
 // Network first, falling back to cache. Supabase calls are never cached.
-const CACHE = "our-trip-v7";
+const CACHE = "our-trip-v8";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
